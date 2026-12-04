@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>USPS Dimensional Weight Calculator</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f4f7f6; margin: 0; padding: 20px; }
+        .container { max-width: 500px; background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); margin: auto; }
+        h2 { color: #004b87; text-align: center; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; }
+        input { width: 100%; padding: 8px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px; }
+        button { background: #004b87; color: white; border: none; padding: 10px; width: 100%; border-radius: 4px; font-size: 16px; cursor: pointer; }
+        button:hover { background: #00335b; }
+        .result { margin-top: 20px; padding: 15px; background: #e8f0fe; border-radius: 4px; display: none; }
+        .result p { margin: 5px 0; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>USPS Dimensional Weight Calculator</h2>
+    <div class="form-group">
+        <label for="length">Length (inches):</label>
+        <input type="number" id="length" placeholder="e.g., 12">
+    </div>
+    <div class="form-group">
+        <label for="width">Width (inches):</label>
+        <input type="number" id="width" placeholder="e.g., 8">
+    </div>
+    <div class="form-group">
+        <label for="height">Height (inches):</label>
+        <input type="number" id="height" placeholder="e.g., 6">
+    </div>
+    <div class="form-group">
+        <label for="weight">Actual Weight (lbs):</label>
+        <input type="number" id="weight" placeholder="e.g., 2.5">
+    </div>
+    <button onclick="calculateDimWeight()">Calculate Chargeable Weight</button>
+
+    <div id="resultBox" class="result">
+        <h3>Calculation Result:</h3>
+        <p id="dimWeightText"></p>
+        <p id="chargeableWeightText"></p>
+    </div>
+</div>
+
+<script>
+    function calculateDimWeight() {
+        // Get input values
+        const length = parseFloat(document.getElementById('length').value) || 0;
+        const width = parseFloat(document.getElementById('width').value) || 0;
+        const height = parseFloat(document.getElementById('height').value) || 0;
+        const actualWeight = parseFloat(document.getElementById('weight').value) || 0;
+
+        // USPS Domestic standard dimensional divisor is typically 166 for commercial/retail
+        const divisor = 166;
+
+        // Calculate dimensional weight: (L x W x H) / Divisor
+        let dimensionalWeight = (length * width * height) / divisor;
+        
+        // USPS rounds up fractional pounds to the next whole pound or uses exact ounces depending on service, 
+        // but standard practice is rounding up for commercial rates representation.
+        dimensionalWeight = Math.ceil(dimensionalWeight * 10) / 10;
+
+        // Billable weight is the greater of actual weight vs dimensional weight
+        const chargeableWeight = Math.max(actualWeight, dimensionalWeight);
+
+        // Display the results
+        document.getElementById('dimWeightText').innerText = `Dimensional Weight: ${dimensionalWeight.toFixed(2)} lbs`;
+        document.getElementById('chargeableWeightText').innerText = `Billable (Chargeable) Weight: ${chargeableWeight.toFixed(2)} lbs`;
+        document.getElementById('resultBox').style.display = 'block';
+    }
+</script>
+
+</body>
+</html>
